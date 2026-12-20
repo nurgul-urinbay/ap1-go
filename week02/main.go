@@ -25,6 +25,37 @@ func (fakeFinder) FindByID(id int) (catalog.Book, error) {
 	return catalog.Book{ID: id, Title: "Test Book", Author: "Nobody", Year: 2000}, nil
 }
 
+type Shelf struct {
+	titles []string
+}
+
+func (s *Shelf) Add(t string) { s.titles = append(s.titles, t) }
+
+func byAuthor(books []catalog.Book) map[string][]catalog.Book {
+	res := make(map[string][]catalog.Book)
+	for _, b := range books {
+		res[b.Author] = append(res[b.Author], b)
+	}
+	return res
+}
+
+type emptyFinder struct{}
+
+func (emptyFinder) FindByID(id int) (catalog.Book, error) {
+	return catalog.Book{}, catalog.ErrNotFound
+}
+
+type SliceCatalog struct{ books []catalog.Book }
+
+func (s *SliceCatalog) FindByID(id int) (catalog.Book, error) {
+	for _, b := range s.books {
+		if b.ID == id {
+			return b, nil
+		}
+	}
+	return catalog.Book{}, fmt.Errorf("find %d: %w", id, catalog.ErrNotFound)
+}
+
 func main() {
 	c := catalog.New()
 	books := []catalog.Book{
@@ -32,6 +63,13 @@ func main() {
 		{ID: 2, Title: "Lets Go", Author: "She", Year: 2012},
 		{ID: 1, Title: "Duplicate book", Author: "Smone", Year: 2020},
 	}
+	perYear := make(map[int]int)
+
+	for _, b := range books {
+		perYear[b.Year]++
+	}
+
+	fmt.Println(perYear[2022])
 	for _, b := range books {
 		if err := c.Add(b); err != nil {
 			fmt.Println("error: ", err)
@@ -47,5 +85,4 @@ func main() {
 	fmt.Println(err)
 	fmt.Println(errors.Is(err, catalog.ErrNotFound))
 	show(fakeFinder{}, 7)
-
 }
