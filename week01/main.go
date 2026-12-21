@@ -6,21 +6,20 @@ import (
 )
 
 func main() {
-	defer fmt.Println("done (deffered 1)")
-	defer fmt.Println("closing report(deffered 2)")
+	defer fmt.Println("deffered message")
 
-	periods := []int{14, 0, -3, 45}
-	for i, days := range periods {
-		ok, msg := loan.ValidatePeriod(days)
-		fmt.Printf("%d) %3d days -> valid=%t (%s)\n", i+1, days, ok, msg)
+	periods := []int{3, 45, -4}
+	for i, month := range periods {
+		ok, msg := loan.ValidatePeriod(month)
+		fmt.Printf("%d) %3d months -> valid=%t (%s)\n", i+1, month, ok, msg)
 	}
-	reader := "teacher"
-	switch reader {
+	client := "mother"
+	switch client {
 	case "student":
-		fmt.Println("limit: 14 days")
-	case "teacher":
-		fmt.Println("limit: 30 days")
+		fmt.Println("limit: 3 months")
+	case "mother":
+		fmt.Println("limit: 6 months")
 	default:
-		fmt.Println("limit: 7 days")
+		fmt.Println("limit: 12 months")
 	}
 }
